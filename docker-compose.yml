@@ -1,0 +1,34 @@
+services:
+  userbot:
+    build: .
+    container_name: telegram-userbot
+    restart: unless-stopped        # auto-restarts on crash or server reboot
+
+    # Load credentials from your .env file (never hardcoded)
+    env_file:
+      - .env
+
+    # Extra environment overrides (optional)
+    environment:
+      - TZ=Asia/Kolkata            # IST timezone inside the container
+
+    ports:
+      - "10000:10000"              # health-check endpoint
+
+    volumes:
+      # Persist config.json so /addchat, /setreply etc. survive restarts
+      - userbot_data:/app/data
+
+    # Keep stdin open so Telethon can handle 2FA prompts if needed
+    stdin_open: true
+    tty: true
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  userbot_data:
+    driver: local
